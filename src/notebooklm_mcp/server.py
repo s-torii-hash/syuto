@@ -9,6 +9,7 @@ from .browser import get_session
 from .tools.notebooks import list_notebooks, create_notebook, get_notebook
 from .tools.sources import add_source_url, add_source_text, add_github_file
 from .tools.query import query_notebook
+from .tools.research import get_summary, research, extract_section, draft_outline
 
 app = Server("notebooklm")
 
@@ -98,6 +99,75 @@ async def handle_list_tools() -> list[types.Tool]:
                 "required": ["notebook_url", "question"],
             },
         ),
+        types.Tool(
+            name="notebooklm_get_summary",
+            description=(
+                "Get a structured overview of all content in a NotebookLM notebook. "
+                "Use this first to understand what materials are available before querying details."
+            ),
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "notebook_url": {"type": "string"},
+                },
+                "required": ["notebook_url"],
+            },
+        ),
+        types.Tool(
+            name="notebooklm_research",
+            description=(
+                "Ask multiple targeted questions to a NotebookLM notebook in one call. "
+                "Returns a structured mapping of question → answer. "
+                "Use this to efficiently gather specific facts needed for document creation "
+                "without loading full PDF content into context."
+            ),
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "notebook_url": {"type": "string"},
+                    "questions": {
+                        "type": "array",
+                        "items": {"type": "string"},
+                        "description": "List of specific questions to ask",
+                    },
+                },
+                "required": ["notebook_url", "questions"],
+            },
+        ),
+        types.Tool(
+            name="notebooklm_extract_section",
+            description=(
+                "Extract all information related to a specific topic from a NotebookLM notebook. "
+                "Returns a detailed summary with source attribution."
+            ),
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "notebook_url": {"type": "string"},
+                    "topic": {"type": "string", "description": "Topic or keyword to extract"},
+                },
+                "required": ["notebook_url", "topic"],
+            },
+        ),
+        types.Tool(
+            name="notebooklm_draft_outline",
+            description=(
+                "Ask NotebookLM to propose a document outline (table of contents) based on "
+                "the available materials and your stated document goal. "
+                "Use this at the start of document creation to plan the structure."
+            ),
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "notebook_url": {"type": "string"},
+                    "document_goal": {
+                        "type": "string",
+                        "description": "What kind of document you want to create and its purpose",
+                    },
+                },
+                "required": ["notebook_url", "document_goal"],
+            },
+        ),
     ]
 
 
@@ -134,6 +204,19 @@ async def handle_call_tool(name: str, arguments: dict) -> list[types.TextContent
 
         elif name == "notebooklm_query":
             text = await query_notebook(arguments["notebook_url"], arguments["question"])
+
+        elif name == "notebooklm_get_summary":
+            text = await get_summary(arguments["notebook_url"])
+
+        elif name == "notebooklm_research":
+            results = await research(arguments["notebook_url"], arguments["questions"])
+            text = "\n\n".join(f"Q: {q}\nA: {a}" for q, a in results.items())
+
+        elif name == "notebooklm_extract_section":
+            text = await extract_section(arguments["notebook_url"], arguments["topic"])
+
+        elif name == "notebooklm_draft_outline":
+            text = await draft_outline(arguments["notebook_url"], arguments["document_goal"])
 
         else:
             text = f"Unknown tool: {name}"
