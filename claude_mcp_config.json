@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "notebooklm": {
+      "command": "python",
+      "args": ["-m", "notebooklm_mcp.server"],
+      "env": {
+        "NOTEBOOKLM_HEADLESS": "true",
+        "NOTEBOOKLM_TIMEOUT_MS": "30000"
+      }
+    }
+  }
+}
