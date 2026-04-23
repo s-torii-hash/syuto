@@ -6,6 +6,15 @@
 トークン効率よく参照しながら資料作成を行う。PDFを直接読み込まず、
 MCP ツール経由で必要な情報だけをクエリする。
 
+## デフォルトノートブック
+
+```
+URL: https://notebooklm.google.com/notebook/a7440bc3-ce2e-4ccd-bee6-52ab82725fa9
+```
+
+notebook_url を指定しない場合は常にこのURLを使う。
+複数ノートブックの一覧は `notebooks.json` を参照。
+
 ## 資料作成の標準手順
 
 ### Step 1: 概要把握
@@ -41,5 +50,4 @@ notebooklm_research(notebook_url, questions=["具体的な質問1", "質問2", .
 - **一度に1セクション分ずつ**: `notebooklm_extract_section` を章ごとに呼ぶ
 - **キャッシュ活用**: 同じトピックを繰り返しクエリしない。取得した内容は
   会話内で保持して再利用する
-- **notebook_url の確認**: 作業開始時に `notebooklm_list_notebooks` で
-  対象ノートブックのURLを確認すること
+- **notebook_url の省略可**: 明示的な指定がなければデフォルトURLを使う
